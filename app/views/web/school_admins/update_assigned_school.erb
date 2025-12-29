@@ -1,0 +1,41 @@
+<h2>Update School Details</h2>
+
+<input type="text" id="name" placeholder="School Name">
+<input type="text" id="address" placeholder="Address">
+
+<button onclick="updateSchool()">Update</button>
+
+<script>
+const token = localStorage.getItem("token")
+
+// Load current school
+fetch("/api/v1/school_admins/dashboard", {
+  headers: { Authorization: "Bearer " + token }
+})
+.then(res => res.json())
+.then(data => {
+  document.getElementById("name").value = data.school.name
+  document.getElementById("address").value = data.school.address ?? ""
+})
+
+function updateSchool() {
+  fetch("/api/v1/school_admins/update_assigned_school", {
+    method: "PUT",
+    headers: {
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      school: {
+        name: document.getElementById("name").value,
+        address: document.getElementById("address").value
+      }
+    })
+  })
+  .then(res => res.json())
+  .then(() => {
+    alert("School updated successfully")
+    window.location.href = "/school_admins/dashboard"
+  })
+}
+</script>

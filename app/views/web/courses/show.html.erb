@@ -1,0 +1,106 @@
+<h2>Course Details</h2>
+
+<div id="course-details">Loading...</div>
+
+<button onclick="enableEdit()">Edit</button>
+<button onclick="deleteCourse()" style="color:red">Delete</button>
+
+<button onclick="goToNewBatch()" style="margin-left:10px">
+  ➕ Create New Batch
+</button>
+
+<h3>Batches</h3>
+<ul id="batch-list">Loading batches...</ul>
+
+<script>
+const courseId = window.location.pathname.split("/").pop()
+const token = localStorage.getItem("token")
+
+function fetchCourse() {
+  fetch(`/api/v1/courses/${courseId}`, {
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("course-details").innerHTML = `
+      <p>
+        <strong>Name:</strong>
+        <span id="name-text">${data.name}</span>
+        <input type="text" id="name-input" value="${data.name}" style="display:none"/>
+      </p>
+
+      <button id="save-btn" onclick="updateCourse()" style="display:none">Save</button>
+    `
+  })
+}
+
+function fetchBatches() {
+  fetch(`/api/v1/batches/${courseId}/get_batches`, {
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(res => res.json())
+  .then(batches => {
+    if (batches.length === 0) {
+      document.getElementById("batch-list").innerHTML =
+        "<li>No batches created yet</li>"
+      return
+    }
+
+    document.getElementById("batch-list").innerHTML =
+      batches.map(b =>
+        `<li>
+          <a href="/batche/show/${b.id}">${b.name}</a>
+        </li>`
+      ).join("")
+  })
+}
+
+function goToNewBatch() {
+  window.location.href = `/batche/new?course_id=${courseId}`
+}
+
+function enableEdit() {
+  document.getElementById("name-text").style.display = "none"
+  document.getElementById("name-input").style.display = "inline"
+  document.getElementById("save-btn").style.display = "inline"
+}
+
+function updateCourse() {
+  const name = document.getElementById("name-input").value
+
+  fetch(`/api/v1/courses/${courseId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token
+    },
+    body: JSON.stringify({
+      course: { name }
+    })
+  })
+  .then(res => {
+    if (!res.ok) throw "Update failed"
+    return res.json()
+  })
+  .then(() => {
+    alert("Course updated")
+    window.location.href = "/course/index"
+  })
+}
+
+function deleteCourse() {
+  if (!confirm("Are you sure?")) return
+
+  fetch(`/api/v1/courses/${courseId}`, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(() => {
+    alert("Course deleted")
+    window.location.href = "/course/index"
+  })
+}
+
+fetchCourse()
+fetchBatches()
+</script>

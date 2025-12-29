@@ -1,0 +1,23 @@
+<h2>School Admins</h2>
+<a href="/school_admins/new">New School Admin</a>
+
+<ul id="school_admins"></ul>
+
+<script>
+fetch("/api/v1/school_admins", {
+  headers: {
+    Authorization: "Bearer " + localStorage.getItem("token")
+  }
+})
+.then(res => res.json())
+.then(data => {
+  document.getElementById("school_admins").innerHTML =
+    data.map(s =>
+      `<li>
+        <a href="/school_admins/show/${s.id}">
+          ${s.name}
+        </a>
+      </li>`
+    ).join("")
+})
+</script>

@@ -1,0 +1,74 @@
+<h2>School Details</h2>
+
+<div id="school">Loading...</div>
+
+<button onclick="enableEdit()">Edit</button>
+<button onclick="deleteSchool()" style="color:red">Delete</button>
+
+<script>
+const schoolId = window.location.pathname.split("/").pop()
+const token = localStorage.getItem("token")
+
+function fetchSchool() {
+  fetch(`/api/v1/schools/${schoolId}`, {
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("school").innerHTML = `
+      <p><strong>ID:</strong> ${data.id}</p>
+      <p>
+        <strong>Name:</strong>
+        <span id="name-text">${data.name}</span>
+        <input type="text" id="name-input" value="${data.name}" style="display:none"/>
+      </p>
+      <p>
+        <strong>Address:</strong>
+        <span id="address-text">${data.address}</span>
+        <input type="text" id="address-input" value="${data.address}" style="display:none"/>
+      </p>
+      <p><strong>Created At:</strong> ${data.created_at}</p>
+      <button id="save-btn" onclick="updateSchool()" style="display:none">Save</button>
+    `
+  })
+}
+
+function enableEdit() {
+  document.getElementById("name-text").style.display = "none"
+  document.getElementById("name-input").style.display = "inline"
+  document.getElementById("save-btn").style.display = "inline"
+}
+
+function updateSchool() {
+  const name = document.getElementById("name-input").value
+
+  fetch(`/api/v1/schools/${schoolId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token
+    },
+    body: JSON.stringify({ school: { name } })
+  })
+  .then(res => res.json())
+  .then(() => {
+    alert("School updated")
+    window.location.href = "/school/index"
+  })
+}
+
+function deleteSchool() {
+  if (!confirm("Are you sure you want to delete this school?")) return
+
+  fetch(`/api/v1/schools/${schoolId}`, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(() => {
+    alert("School deleted")
+    window.location.href = "/school/index"
+  })
+}
+
+fetchSchool()
+</script>

@@ -1,0 +1,238 @@
+<h2>Student Dashboard</h2>
+<button id="logout-btn" style="margin-bottom: 20px;">Logout</button>
+
+<h2>My Enrollments</h2>
+<table id="my-enrollments-table" border="1" cellpadding="8" cellspacing="0">
+  <thead>
+    <tr>
+      <th>School</th>
+      <th>Course</th>
+      <th>Batch</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody id="my-enrollments-body">
+    <tr>
+      <td colspan="4">Loading...</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Schools</h2>
+<ul id="schools" class="tree"></ul>
+
+<script>
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    localStorage.removeItem("token")
+    window.location.href = "/login"
+  })
+const token = localStorage.getItem("token")
+
+/* ---------- LOAD SCHOOLS ---------- */
+fetch("/api/v1/schools", {
+  headers: { Authorization: "Bearer " + token }
+})
+.then(res => res.json())
+.then(schools => {
+  const ul = document.getElementById("schools")
+  ul.innerHTML = ""
+
+  schools.forEach(school => {
+    ul.innerHTML += `
+      <li>
+        <div class="node school" onclick="loadCourses(${school.id}, this)">
+          🏫 ${school.name}
+        </div>
+        <ul class="children hidden"></ul>
+      </li>
+    `
+  })
+})
+
+/* ---------- LOAD COURSES ---------- */
+function loadCourses(schoolId, el) {
+  const container = el.nextElementSibling
+  toggle(container)
+
+  if (container.dataset.loaded) return
+
+  fetch(`/api/v1/courses/${schoolId}/get_courses`, {
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(res => res.json())
+  .then(courses => {
+    container.dataset.loaded = true
+    container.innerHTML = ""
+
+    if (courses.length === 0) {
+      container.innerHTML = `
+        <li class="empty">No courses available</li>
+      `
+      return
+    }
+
+    courses.forEach(course => {
+      container.innerHTML += `
+        <li>
+          <div class="node course" onclick="loadBatches(${course.id}, this)">
+            📘 ${course.name}
+          </div>
+          <ul class="children hidden"></ul>
+        </li>
+      `
+    })
+  })
+}
+
+/* ---------- LOAD BATCHES ---------- */
+function loadBatches(courseId, el) {
+  const container = el.nextElementSibling
+  toggle(container)
+
+  if (container.dataset.loaded) return
+
+  fetch(`/api/v1/batches/${courseId}/get_batches`, {
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(res => res.json())
+  .then(batches => {
+    container.dataset.loaded = true
+    container.innerHTML = ""
+
+    if (batches.length === 0) {
+      container.innerHTML = `
+        <li class="empty">No batches available</li>
+      `
+      return
+    }
+
+    batches.forEach(batch => {
+      container.innerHTML += `
+        <li class="batch">
+          👨‍🎓 ${batch.name}
+          <button onclick="enroll(${batch.id})">Request Enroll</button>
+        </li>
+      `
+    })
+  })
+}
+
+/* ---------- HELPERS ---------- */
+function toggle(el) {
+  el.classList.toggle("hidden")
+}
+
+/* ---------- ENROLL ---------- */
+function enroll(batchId) {
+  fetch("/api/v1/enrollments", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token
+    },
+    body: JSON.stringify({ batch_id: batchId })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.error) {
+      alert(data.error)
+    } else {
+      alert("Enrollment request sent")
+      loadMyEnrollments()
+    }
+  })
+}
+
+function loadMyEnrollments() {
+  fetch("/api/v1/enrollments", {
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(res => res.json())
+  .then(data => {
+    const tbody = document.getElementById("my-enrollments-body")
+    tbody.innerHTML = ""
+
+    if (data.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="4">No enrollments yet</td>
+        </tr>
+      `
+      return
+    }
+
+    data.forEach(e => {
+      tbody.innerHTML += `
+        <tr>
+          <td>🏫 ${e.school}</td>
+          <td>📘 ${e.course}</td>
+          <td>👨‍🎓 ${e.batch}</td>
+          <td>${e.status}</td>
+          <td>
+            ${e.status === "approved" ? 
+              `<button onclick="viewClassmates(${e.batch_id})">
+                View Classmates
+              </button>` 
+            : "-"}
+          </td>
+        </tr>
+      `
+    })
+  })
+}
+
+function viewClassmates(batchId) {
+  window.location.href = `/batches/${batchId}/classmates`
+}
+
+
+loadMyEnrollments()
+</script>
+
+<style>
+.tree {
+  list-style: none;
+  padding-left: 0;
+  max-width: 600px;
+}
+
+.tree li {
+  margin: 6px 0;
+}
+
+.node {
+  cursor: pointer;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.school { background: #f0f8ff; }
+.course { background: #f9f9f9; margin-left: 20px; }
+.batch {
+  margin-left: 40px;
+  padding: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.children {
+  margin-left: 20px;
+}
+
+.hidden {
+  display: none;
+}
+
+button {
+  padding: 4px 12px;
+}
+
+.empty {
+  margin-left: 40px;
+  font-style: italic;
+  color: #888;
+}
+</style>

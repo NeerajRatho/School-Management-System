@@ -1,0 +1,34 @@
+<h2>Classmates</h2>
+
+<table border="1">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+    </tr>
+  </thead>
+  <tbody id="classmates-body"></tbody>
+</table>
+
+<script>
+const token = localStorage.getItem("token")
+const batchId = "<%= @batch_id %>"
+
+fetch(`/api/v1/batches/${batchId}/classmates`, {
+  headers: { Authorization: "Bearer " + token }
+})
+.then(res => res.json())
+.then(data => {
+  const tbody = document.getElementById("classmates-body")
+  tbody.innerHTML = ""
+
+  data.forEach(c => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${c.student_name}</td>
+        <td>${c.email}</td>
+      </tr>
+    `
+  })
+})
+</script>

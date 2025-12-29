@@ -1,0 +1,47 @@
+  <h2>course</h2>
+
+  <form id="course-form">
+    <input type="text" id="name" placeholder="Name" required>
+
+    <button>Create</button>
+  </form>
+
+<script>
+  const token = localStorage.getItem("token");
+
+  fetch("/api/v1/courses", {
+    headers: {
+      Authorization: "Bearer " + token
+    }
+  })
+  .then(res => res.json())
+  .then(courses => {
+    courses.forEach(course => {
+      const option = document.createElement("option");
+      option.textContent = course.name;
+      select.appendChild(option);
+    });
+  });
+
+  document.getElementById("course-form").addEventListener("submit", e => {
+    e.preventDefault();
+
+    fetch("/api/v1/courses", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token"),
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        course: {
+          name: document.getElementById("name").value
+        }
+      })
+    })
+    .then(res => {
+      if (!res.ok) throw "Error creating course";
+      window.location.href = "/course/index";
+    })
+    .catch(alert);
+  });
+</script>

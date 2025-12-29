@@ -1,0 +1,23 @@
+<h2>Courses</h2>
+<a href="/course/new">New Course</a>
+
+<ul id="courses-list"></ul>
+
+<script>
+fetch("/api/v1/courses", {
+  headers: {
+    Authorization: "Bearer " + localStorage.getItem("token")
+  }
+})
+.then(res => res.json())
+.then(data => {
+  document.getElementById("courses-list").innerHTML =
+    data.map(c =>
+      `<li>
+        <a href="/course/show/${c.id}">
+          ${c.name}
+        </a>
+      </li>`
+    ).join("")
+})
+</script>

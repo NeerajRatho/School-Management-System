@@ -1,0 +1,25 @@
+<h2>Batch Details</h2>
+
+<div id="batch-details">Loading...</div>
+
+<script>
+const batchId = window.location.pathname.split("/").pop()
+const token = localStorage.getItem("token")
+
+fetch(`/api/v1/batches/${batchId}`, {
+  headers: { Authorization: "Bearer " + token }
+})
+.then(res => {
+  if (!res.ok) throw "Unauthorized or not found"
+  return res.json()
+})
+.then(batch => {
+  document.getElementById("batch-details").innerHTML = `
+    <p><strong>Name:</strong> ${batch.name}</p>
+  `
+})
+.catch(() => {
+  document.getElementById("batch-details").innerHTML =
+    "<p style='color:red'>Unable to load batch</p>"
+})
+</script>

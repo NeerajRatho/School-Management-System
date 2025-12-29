@@ -1,0 +1,28 @@
+<h2>Create School</h2>
+
+<form id="school-form">
+  <input type="text" id="name" placeholder="School Name">
+  <input type="text" id="address" placeholder="School address">
+  <button>Create</button>
+</form>
+
+<script>
+document.getElementById("school-form").addEventListener("submit", e => {
+  e.preventDefault();
+
+  fetch("/api/v1/schools", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + localStorage.getItem("token"),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      school: {
+        name: document.getElementById("name").value,
+        address: document.getElementById("address").value
+      }
+    })
+  }).then(() => window.location.href = "/school/index");
+});
+</script>
+

@@ -1,0 +1,60 @@
+  <h2>Create School Admin</h2>
+
+  <form id="school-admin-form">
+    <input type="text" id="name" placeholder="Name" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+
+    <!-- School dropdown -->
+    <select id="school_id" required>
+      <option value="">Select School</option>
+    </select>
+
+    <button>Create</button>
+  </form>
+
+<script>
+  const token = localStorage.getItem("token");
+
+  fetch("/api/v1/schools", {
+    headers: {
+      Authorization: "Bearer " + token
+    }
+  })
+  .then(res => res.json())
+  .then(schools => {
+    const select = document.getElementById("school_id");
+
+    schools.forEach(school => {
+      const option = document.createElement("option");
+      option.value = school.id;
+      option.textContent = school.name;
+      select.appendChild(option);
+    });
+  });
+
+  document.getElementById("school-admin-form").addEventListener("submit", e => {
+    e.preventDefault();
+
+    fetch("/api/v1/school_admins", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token"),
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        user: {
+          name: document.getElementById("name").value,
+          email: document.getElementById("email").value,
+          password: document.getElementById("password").value,
+          school_id: document.getElementById("school_id").value
+        }
+      })
+    })
+    .then(res => {
+      if (!res.ok) throw "Error creating School Admin";
+      window.location.href = "/school_admins/index";
+    })
+    .catch(alert);
+  });
+</script>

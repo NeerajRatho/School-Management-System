@@ -1,0 +1,263 @@
+<%# <h2>School Admin Dashboard</h2>
+<button id="logout-btn" style="margin-bottom: 20px;">Logout</button>
+<h3>Enrollment Requests</h3>
+
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+  <thead>
+    <tr>
+      <th>Student</th>
+      <th>Course</th>
+      <th>Batch</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody id="enrollment-requests-body"></tbody>
+</table>
+
+<div id="school_card"></div>
+<div id="stats"></div>
+
+<style>
+  .card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 16px;
+    max-width: 400px;
+    margin-bottom: 20px;
+  }
+
+  .card h3 {
+    margin: 0 0 8px;
+  }
+
+  .btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #2563eb;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  .btn:hover {
+    background: #1e40af;
+  }
+</style>
+
+<script>
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    localStorage.removeItem("token")
+    window.location.href = "/login"
+  })
+fetch("/api/v1/school_admins/dashboard", {
+  headers: {
+    Authorization: "Bearer " + localStorage.getItem("token")
+  }
+})
+.then(res => res.json())
+.then(data => {
+
+  // Enrollment Requests
+  const tbody = document.getElementById("enrollment-requests-body")
+  tbody.innerHTML = ""
+
+  if (data.enrollment_requests.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4">No pending requests</td></tr>`
+  } else {
+    data.enrollment_requests.forEach(e => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${e.student_name}</td>
+          <td>${e.course_name}</td>
+          <td>${e.batch_name}</td>
+          <td>
+            <button class="approve" onclick="approve(${e.id})">Approve</button>
+            <button class="reject" onclick="reject(${e.id})">Reject</button>
+          </td>
+        </tr>
+      `
+    })
+  }
+
+  // School Card
+  document.getElementById("school_card").innerHTML = `
+    <div class="card">
+      <h3>
+        <a href="/school/show/${data.school.id}">
+          ${data.school.name}
+        </a>
+      </h3>
+      <p>${data.school.address ?? ""}</p>
+
+      <a class="btn" href="/school_admins/update_assigned_school">
+        Update School
+      </a>
+    </div>
+  `
+
+  // Stats
+  document.getElementById("stats").innerHTML = `
+    <p>
+      <a href="/course/index">
+        Courses: ${data.stats.courses}
+      </a>
+    </p>
+    <p>
+      <a href="/batche/index">
+        Batches: ${data.stats.batches}
+      </a>
+    </p>
+    <p>
+      <a href="/students?school_id=${data.school.id}">
+        Students: ${data.stats.students}
+      </a>
+    </p>
+  `;
+})
+
+function approve(id) {
+  fetch(`/api/v1/enrollments/${id}/approve`, {
+    method: "PATCH",
+    headers: { Authorization: "Bearer " + token }
+  }).then(() => location.reload())
+}
+
+function reject(id) {
+  fetch(`/api/v1/enrollments/${id}/reject`, {
+    method: "PATCH",
+    headers: { Authorization: "Bearer " + token }
+  }).then(() => location.reload())
+}
+</script>
+ %>
+
+
+
+
+ <h2>School Admin Dashboard</h2>
+<button id="logout-btn" style="margin-bottom: 20px;">Logout</button>
+
+<h3>Enrollment Requests</h3>
+
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+  <thead>
+    <tr>
+      <th>Student</th>
+      <th>Course</th>
+      <th>Batch</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody id="enrollment-requests-body"></tbody>
+</table>
+
+<div id="school_card"></div>
+<div id="stats"></div>
+
+<style>
+  .card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 16px;
+    max-width: 400px;
+    margin-bottom: 20px;
+  }
+
+  .btn {
+    padding: 8px 12px;
+    background: #2563eb;
+    color: white;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn.reject {
+    background: #dc2626;
+  }
+
+  .btn:hover {
+    opacity: 0.9;
+  }
+</style>
+
+<script>
+const token = localStorage.getItem("token")
+
+document.getElementById("logout-btn").addEventListener("click", () => {
+  localStorage.removeItem("token")
+  window.location.href = "/login"
+})
+
+fetch("/api/v1/school_admins/dashboard", {
+  headers: { Authorization: "Bearer " + token }
+})
+.then(res => res.json())
+.then(data => {
+
+  /* Enrollment Requests */
+  const tbody = document.getElementById("enrollment-requests-body")
+  tbody.innerHTML = ""
+
+  if (data.enrollment_requests.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4">No pending requests</td></tr>`
+  } else {
+    data.enrollment_requests.forEach(e => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${e.student_name}</td>
+          <td>${e.course_name}</td>
+          <td>${e.batch_name}</td>
+          <td>
+            <button class="btn" onclick="approve(${e.id})">Approve</button>
+            <button class="btn reject" onclick="reject(${e.id})">Reject</button>
+          </td>
+        </tr>
+      `
+    })
+  }
+
+  /* School Card */
+  document.getElementById("school_card").innerHTML = `
+    <div class="card">
+      <h3>
+        <a href="/school/show/${data.school.id}">School Name:-
+          ${data.school.name}
+        </a>
+      </h3>
+      <p>School Address:-${data.school.address ?? ""}</p>
+
+      <a class="btn" href="/school_admins/update_assigned_school">
+        Update School
+      </a>
+    </div>
+  `
+
+  /* Stats */
+  document.getElementById("stats").innerHTML = `
+    <p>
+      <a href="/course/index">
+        Courses: ${data.stats.courses}
+      </a>
+    </p>
+    <p>Batches: ${data.stats.batches}</p>
+    <p>Students: ${data.stats.students}</p>
+  `;
+})
+
+function approve(id) {
+  fetch(`/api/v1/enrollments/${id}/approve`, {
+    method: "PATCH",
+    headers: { Authorization: "Bearer " + token }
+  }).then(() => location.reload())
+}
+
+function reject(id) {
+  fetch(`/api/v1/enrollments/${id}/reject`, {
+    method: "PATCH",
+    headers: { Authorization: "Bearer " + token }
+  }).then(() => location.reload())
+}
+</script>

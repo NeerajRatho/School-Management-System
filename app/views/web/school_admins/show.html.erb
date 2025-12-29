@@ -1,0 +1,84 @@
+<h2>School Admin Details</h2>
+
+<div id="school-admin">Loading...</div>
+
+<button onclick="enableEdit()">Edit</button>
+<button onclick="deleteAdmin()" style="color:red">Delete</button>
+
+<script>
+const schoolAdminId = window.location.pathname.split("/").pop()
+const token = localStorage.getItem("token")
+
+function fetchSchoolAdmin() {
+  fetch(`/api/v1/school_admins/${schoolAdminId}`, {
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("school-admin").innerHTML = `
+      <p>
+        <strong>Name:</strong>
+        <span id="name-text">${data.name || ''}</span>
+        <input type="text" id="name-input" value="${data.name || ''}" style="display:none"/>
+      </p>
+
+      <p>
+        <strong>Email:</strong>
+        <span id="email-text">${data.email}</span>
+        <input type="email" id="email-input" value="${data.email}" style="display:none"/>
+      </p>
+
+      <button id="save-btn" onclick="updateAdmin()" style="display:none">Save</button>
+    `
+  })
+}
+
+function enableEdit() {
+  document.getElementById("name-text").style.display = "none"
+  document.getElementById("email-text").style.display = "none"
+
+  document.getElementById("name-input").style.display = "inline"
+  document.getElementById("email-input").style.display = "inline"
+
+  document.getElementById("save-btn").style.display = "inline"
+}
+
+function updateAdmin() {
+  const name = document.getElementById("name-input").value
+  const email = document.getElementById("email-input").value
+
+  fetch(`/api/v1/school_admins/${schoolAdminId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token
+    },
+    body: JSON.stringify({
+      user: { name, email }
+    })
+  })
+  .then(res => {
+    if (!res.ok) throw "Update failed"
+    return res.json()
+  })
+  .then(() => {
+    alert("School Admin updated")
+    window.location.href = "/school_admins/index"
+  })
+}
+
+function deleteAdmin() {
+  if (!confirm("Are you sure you want to delete this School Admin?")) return
+
+  fetch(`/api/v1/school_admins/${schoolAdminId}`, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(() => {
+    alert("School Admin deleted")
+    window.location.href = "/school_admins/index"
+  })
+}
+
+fetchSchoolAdmin()
+</script>

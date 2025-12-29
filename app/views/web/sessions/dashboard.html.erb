@@ -1,0 +1,37 @@
+<h2>Loading dashboard...</h2>
+
+<script>
+const token = localStorage.getItem('token')
+
+if (!token) {
+  window.location.href = '/login'
+}
+
+fetch('/api/v1/get_user', {
+  headers: {
+    'Authorization': 'Bearer ' + token
+  }
+})
+.then(res => {
+  if (res.status === 401) {
+    localStorage.removeItem('token')
+    window.location.href = '/login'
+  }
+  return res.json()
+})
+.then(user => {
+  switch (user.role) {
+    case 'admin':
+      window.location.href = '/admin'
+      break
+    case 'school_admin':
+      window.location.href = '/school_admins/dashboard'
+      break
+    case 'student':
+      window.location.href = '/student/dashboard'
+      break
+    default:
+      window.location.href = '/admin'
+  }
+})
+</script>
