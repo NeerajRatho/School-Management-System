@@ -1,24 +1,19 @@
-# README
+**Tech Stack
+  Backend: Ruby on Rails
+  Database: PostgreSQL
+  Authentication: JWT
+  API Versioning: /api/v1
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+**Authentication & Authorization
+  Web Authentication
+    *Admin & School Admin
+      Login using credentials created via seed
+    *Student
+      Can register (sign up) and log in
 
-Things you may want to cover:
+*URL
+  http://localhost:3000/login
+  http://localhost:3000/signup
 
-* Ruby version
-
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+Run seed to create default admin:
+  rails db:seed
